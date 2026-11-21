@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Gestures</string>
-    <string name="service_description">Zobrazí úchyt na pravém okraji obrazovky. Tažením prstu po úchytu dolů se vysune panel s vybranými aplikacemi. Služba nečte obsah obrazovky a nepřipojuje se k internetu.</string>
+    <string name="app_name">PekiGest</string>
+    <string name="service_description">Zobrazí úchyt na pravém okraji obrazovky. Tah po úchytu dolů vysune panel s vybranými aplikacemi, tah nahoru seznam naposledy použitých aplikací. Služba nečte obsah obrazovky; sleduje jen, která aplikace je v popředí, a ukládá to pouze v telefonu. Nepřipojuje se k internetu.</string>
 </resources>

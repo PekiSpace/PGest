@@ -13,6 +13,7 @@ public final class Prefs {
 
     public static final String ENABLED = "enabled";
     public static final String APPS = "apps";
+    public static final String RECENTS = "recents";               // naposledy použité balíčky
     public static final String HANDLE_HEIGHT = "handle_height";   // % výšky obrazovky
     public static final String HANDLE_POS = "handle_pos";         // % – 0 nahoře, 100 dole
     public static final String HANDLE_WIDTH = "handle_width";     // dp
@@ -41,9 +42,7 @@ public final class Prefs {
     /** Vybrané aplikace v pořadí, v jakém jsou v panelu. */
     public static List<ComponentName> apps(SharedPreferences p) {
         List<ComponentName> out = new ArrayList<>();
-        String raw = p.getString(APPS, "");
-        if (raw == null || raw.isEmpty()) return out;
-        for (String s : raw.split(";")) {
+        for (String s : split(p.getString(APPS, ""))) {
             ComponentName cn = ComponentName.unflattenFromString(s);
             if (cn != null) out.add(cn);
         }
@@ -51,11 +50,24 @@ public final class Prefs {
     }
 
     public static void setApps(SharedPreferences p, List<ComponentName> apps) {
-        StringBuilder sb = new StringBuilder();
-        for (ComponentName cn : apps) {
-            if (sb.length() > 0) sb.append(';');
-            sb.append(cn.flattenToString());
-        }
-        p.edit().putString(APPS, sb.toString()).apply();
+        List<String> l = new ArrayList<>();
+        for (ComponentName cn : apps) l.add(cn.flattenToString());
+        p.edit().putString(APPS, String.join(";", l)).apply();
+    }
+
+    /** Naposledy použité aplikace (názvy balíčků), nejnovější první. */
+    public static List<String> recents(SharedPreferences p) {
+        return split(p.getString(RECENTS, ""));
+    }
+
+    public static void setRecents(SharedPreferences p, List<String> pkgs) {
+        p.edit().putString(RECENTS, String.join(";", pkgs)).apply();
+    }
+
+    private static List<String> split(String raw) {
+        List<String> out = new ArrayList<>();
+        if (raw == null || raw.isEmpty()) return out;
+        for (String s : raw.split(";")) if (!s.isEmpty()) out.add(s);
+        return out;
     }
 }

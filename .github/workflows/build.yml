@@ -45,10 +45,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VER=$(grep -oP 'appVersionName = "\K[^"]+' app/build.gradle.kts)
-          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" "Gestures-$VER.apk"
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" "PekiGest-$VER.apk"
           TAG="v$VER"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "Gestures-$VER.apk" --clobber
+            gh release upload "$TAG" "PekiGest-$VER.apk" --clobber
           else
-            gh release create "$TAG" "Gestures-$VER.apk" --title "Gestures $VER" --notes "Sestaveno z ${GITHUB_SHA::7}."
+            gh release create "$TAG" "PekiGest-$VER.apk" --title "PekiGest $VER" --notes "Sestaveno z ${GITHUB_SHA::7}."
           fi

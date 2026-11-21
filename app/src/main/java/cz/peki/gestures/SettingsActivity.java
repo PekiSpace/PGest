@@ -64,7 +64,7 @@ public class SettingsActivity extends Activity {
         root.setPadding(dp(16), dp(20), dp(16), dp(32));
         scroll.addView(root);
 
-        TextView title = text("Gestures", 26, TEXT);
+        TextView title = text("PekiGest", 26, TEXT);
         title.setPadding(dp(4), 0, 0, dp(16));
         root.addView(title);
 
@@ -121,9 +121,10 @@ public class SettingsActivity extends Activity {
         p.addView(switchRow("Názvy aplikací", Prefs.LABELS, true));
         p.addView(switchRow("Vibrace", Prefs.HAPTIC, true));
 
-        TextView how = text("Táhni prstem po úchytu dolů. Aplikaci spustíš klepnutím, "
-                + "nebo prst rovnou dotáhni na její ikonu a pusť. Panel zavřeš klepnutím "
-                + "mimo něj nebo tlačítkem Zpět.", 13, TEXT_DIM);
+        TextView how = text("Tah po úchytu dolů: vybrané aplikace. Tah nahoru: naposledy "
+                + "použité aplikace (dlouhý stisk řádku ho ze seznamu odebere). Aplikaci "
+                + "spustíš klepnutím, nebo prst rovnou dotáhni na ni a pusť. Panel zavřeš "
+                + "klepnutím mimo něj nebo tlačítkem Zpět.", 13, TEXT_DIM);
         how.setPadding(dp(4), dp(16), dp(4), 0);
         root.addView(how);
 
@@ -153,7 +154,7 @@ public class SettingsActivity extends Activity {
         statusText.setTextColor(on ? OK : WARN);
         statusHint.setText(on
                 ? "Úchyt běží na pravém okraji obrazovky."
-                : "Zapni „Gestures“ v Nastavení → Přístupnost → Stažené aplikace. "
+                : "Zapni „PekiGest“ v Nastavení → Přístupnost → Stažené aplikace. "
                 + "Když je volba šedá: Informace o aplikaci → ⋮ → Povolit omezená nastavení, "
                 + "pak to zkus znovu.");
         statusButton.setVisibility(View.VISIBLE);

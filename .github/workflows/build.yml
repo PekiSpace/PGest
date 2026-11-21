@@ -1,0 +1,54 @@
+# Sestaví APK po každém pushi do main a dá ho do vydání (Releases) na GitHubu.
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Sestavení
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Kontrola, že APK nemá přístup k síti
+        run: |
+          AAPT2=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt2
+          for APK in app/build/outputs/apk/release/*.apk; do
+            echo "== $APK"
+            "$AAPT2" dump permissions "$APK" | tee perms.txt
+            if grep -E "INTERNET|NETWORK_STATE|WIFI_STATE" perms.txt; then
+              echo "::error::$APK obsahuje síťové oprávnění"
+              exit 1
+            fi
+          done
+
+      - name: Vydání
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep -oP 'appVersionName = "\K[^"]+' app/build.gradle.kts)
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" "Gestures-$VER.apk"
+          TAG="v$VER"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "Gestures-$VER.apk" --clobber
+          else
+            gh release create "$TAG" "Gestures-$VER.apk" --title "Gestures $VER" --notes "Sestaveno z ${GITHUB_SHA::7}."
+          fi

@@ -121,7 +121,7 @@ public class SettingsActivity extends Activity {
         p.addView(switchRow("Názvy aplikací", Prefs.LABELS, true));
         p.addView(switchRow("Vibrace", Prefs.HAPTIC, true));
 
-        TextView how = text("Táhni prstem od úchytu doleva. Aplikaci spustíš klepnutím, "
+        TextView how = text("Táhni prstem po úchytu dolů. Aplikaci spustíš klepnutím, "
                 + "nebo prst rovnou dotáhni na její ikonu a pusť. Panel zavřeš klepnutím "
                 + "mimo něj nebo tlačítkem Zpět.", 13, TEXT_DIM);
         how.setPadding(dp(4), dp(16), dp(4), 0);

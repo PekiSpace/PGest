@@ -3,8 +3,8 @@ plugins {
 }
 
 /** Verze aplikace: číslo sestavení a název, který se objeví i v názvu APK. */
-val appVersionCode = 1
-val appVersionName = "1.0"
+val appVersionCode = 2
+val appVersionName = "1.1"
 
 // APK vznikne jako Gestures-<verze>-<typ>.apk
 the<BasePluginExtension>().archivesName.set("Gestures-$appVersionName")

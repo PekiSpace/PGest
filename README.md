@@ -1,6 +1,6 @@
 # Gestures
 
-Úchyt na pravém okraji obrazovky. Tažením prstu od okraje doleva se vysune svislý panel s vybranými aplikacemi.
+Úchyt na pravém okraji obrazovky. Tažením prstu po úchytu dolů se vysune poloprůhledný panel s vybranými aplikacemi ve dvou sloupcích.
 
 - aplikaci spustíš klepnutím, nebo prst rovnou dotáhneš na ikonu a pustíš
 - panel zavře klepnutí mimo něj nebo Zpět

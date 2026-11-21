@@ -36,14 +36,15 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Úchyt na pravém okraji obrazovky. Tažením od okraje doleva se vysune svislý panel
- * s vybranými aplikacemi. Aplikaci jde spustit klepnutím, nebo rovnou dotažením prstu
+ * Úchyt na pravém okraji obrazovky. Tažením po úchytu dolů se vysune panel
+ * s vybranými aplikacemi ve dvou sloupcích. Aplikaci jde spustit klepnutím, nebo rovnou dotažením prstu
  * na její ikonu a puštěním.
  */
 public class EdgeService extends AccessibilityService
         implements SharedPreferences.OnSharedPreferenceChangeListener {
 
-    private static final int PANEL_BG = 0xF0181B20;
+    /** Pozadí panelu: 30 % krytí (70 % průhledné). */
+    private static final int PANEL_BG = 0x4D181B20;
     private static final int DIM_BG = 0x66000000;
     private static final int TEXT = 0xFFFFFFFF;
     private static final int TEXT_DIM = 0xFF8C939C;
@@ -186,8 +187,8 @@ public class EdgeService extends AccessibilityService
                 return true;
             case MotionEvent.ACTION_MOVE:
                 if (!panelShown) {
-                    float dx = downX - x, dy = Math.abs(y - downY);
-                    if (dx > dp(14) && dx > dy) {
+                    float dy = y - downY, dx = Math.abs(x - downX);
+                    if (dy > dp(14) && dy > dx) {
                         showPanel();
                         haptic(handle);
                     }
@@ -249,6 +250,7 @@ public class EdgeService extends AccessibilityService
         list.setGravity(Gravity.CENTER_HORIZONTAL);
         items.clear();
         int itemW = icon + dp(labels ? 24 : 12);
+        LinearLayout row = null;
 
         for (ComponentName cn : Prefs.apps(prefs)) {
             ActivityInfo ai;
@@ -276,12 +278,20 @@ public class EdgeService extends AccessibilityService
                 tv.setSingleLine(true);
                 tv.setEllipsize(TextUtils.TruncateAt.END);
                 tv.setGravity(Gravity.CENTER_HORIZONTAL);
+                tv.setShadowLayer(dp(3), 0, dp(1), 0xCC000000); // čitelnost na průhledném panelu
                 LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                         itemW, ViewGroup.LayoutParams.WRAP_CONTENT);
                 tlp.topMargin = dp(3);
                 item.addView(tv, tlp);
             }
-            list.addView(item, new LinearLayout.LayoutParams(
+
+            // dva sloupce vedle sebe, plní se po řádcích zleva doprava
+            if (items.size() % 2 == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                list.addView(row);
+            }
+            row.addView(item, new LinearLayout.LayoutParams(
                     itemW, ViewGroup.LayoutParams.WRAP_CONTENT));
             items.add(item);
         }
@@ -309,7 +319,7 @@ public class EdgeService extends AccessibilityService
 
         View divider = new View(this);
         divider.setBackgroundColor(0x33FFFFFF);
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(icon, dp(1));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(icon * 2, dp(1));
         dlp.topMargin = dp(6);
         dlp.bottomMargin = dp(6);
         panel.addView(divider, dlp);

@@ -3,8 +3,8 @@ plugins {
 }
 
 /** Verze aplikace: číslo sestavení a název, který se objeví i v názvu APK. */
-val appVersionCode = 3
-val appVersionName = "1.2"
+val appVersionCode = 4
+val appVersionName = "1.3"
 
 // APK vznikne jako PekiGest-<verze>-<typ>.apk
 the<BasePluginExtension>().archivesName.set("PekiGest-$appVersionName")

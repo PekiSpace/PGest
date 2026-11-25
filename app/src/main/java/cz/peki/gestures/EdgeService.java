@@ -11,7 +11,6 @@ import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
-import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.display.DisplayManager;
@@ -38,7 +37,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -49,6 +47,7 @@ import java.util.Set;
  * Úchyt na pravém okraji obrazovky.
  * Tah po úchytu dolů: panel vybraných aplikací ve dvou sloupcích.
  * Tah po úchytu nahoru: řádkový seznam naposledy použitých aplikací.
+ * Tah doleva: systémové Zpět (gesto systému přes úchyt prochází).
  * Aplikaci jde spustit klepnutím, nebo rovnou dotažením prstu na ni a puštěním.
  * Oba panely se plní od spodního řádku a otevírají se na středu úchytu.
  */
@@ -237,11 +236,7 @@ public class EdgeService extends AccessibilityService
         handle.setBackground(bg);
         handle.setAlpha(1f);
 
-        // Ať systémové gesto Zpět nesebere tah z úchytu (systém to omezuje na ~200 dp výšky).
-        if (Build.VERSION.SDK_INT >= 29) {
-            handle.setSystemGestureExclusionRects(
-                    Collections.singletonList(new Rect(0, 0, w, h)));
-        }
+        // Bez výjimky ze systémových gest: vodorovný tah od okraje si dál bere systémové Zpět.
 
         try {
             if (added) wm.updateViewLayout(handle, handleLp);
@@ -274,6 +269,9 @@ public class EdgeService extends AccessibilityService
                     View it = itemAt(x, y);
                     if (it != null) launchItem(it);
                     else setHovered(null);
+                } else if (downX - x > dp(40) && downX - x > Math.abs(y - downY)) {
+                    // Tah doleva, který systém nepřevzal (jinak by sem přišlo CANCEL): Zpět sami.
+                    performGlobalAction(GLOBAL_ACTION_BACK);
                 }
                 return true;
             case MotionEvent.ACTION_CANCEL:

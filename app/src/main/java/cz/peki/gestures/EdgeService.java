@@ -58,8 +58,8 @@ public class EdgeService extends AccessibilityService
     private static final int MODE_RECENT = 1;
     private static final int MAX_RECENTS = 20;
 
-    /** Pozadí panelu: 30 % krytí (70 % průhledné). */
-    private static final int PANEL_BG = 0x4D181B20;
+    /** Pozadí panelu: 50 % průhledné. */
+    private static final int PANEL_BG = 0x80181B20;
     private static final int DIM_BG = 0x66000000;
     private static final int TEXT = 0xFFFFFFFF;
     private static final int TEXT_DIM = 0xFFB4BAC4;
@@ -94,6 +94,7 @@ public class EdgeService extends AccessibilityService
         recents.clear();
         recents.addAll(Prefs.recents(prefs));
         prefs.registerOnSharedPreferenceChangeListener(this);
+        preloadIconPack();
         updateHandle();
     }
 
@@ -138,8 +139,14 @@ public class EdgeService extends AccessibilityService
     @Override
     public void onSharedPreferenceChanged(SharedPreferences p, String key) {
         if (Prefs.RECENTS.equals(key)) return; // ukládá to sama služba
+        if (Prefs.ICON_PACK.equals(key)) preloadIconPack();
         hidePanel(false);
         updateHandle();
+    }
+
+    /** Balíček ikon se načte na pozadí, ať první otevření panelu nečeká na appfilter. */
+    private void preloadIconPack() {
+        new Thread(() -> IconPack.current(this), "iconpack").start();
     }
 
     // ---------------------------------------------------------------- naposledy použité
@@ -448,7 +455,8 @@ public class EdgeService extends AccessibilityService
             item.setOnClickListener(this::launchItem);
 
             ImageView iv = new ImageView(this);
-            iv.setImageDrawable(ai.loadIcon(pm));
+            Drawable packed = IconPack.icon(this, cn);
+            iv.setImageDrawable(packed != null ? packed : ai.loadIcon(pm));
             item.addView(iv, new LinearLayout.LayoutParams(icon, icon));
 
             if (labels) {
@@ -491,7 +499,8 @@ public class EdgeService extends AccessibilityService
             try {
                 ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
                 name = ai.loadLabel(pm);
-                d = ai.loadIcon(pm);
+                Drawable packed = IconPack.icon(this, launch.getComponent());
+                d = packed != null ? packed : ai.loadIcon(pm);
             } catch (PackageManager.NameNotFoundException ex) {
                 recents.remove(pkg);
                 continue;

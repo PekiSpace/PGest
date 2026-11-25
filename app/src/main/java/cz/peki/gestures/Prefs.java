@@ -19,6 +19,7 @@ public final class Prefs {
     public static final String HANDLE_WIDTH = "handle_width";     // dp
     public static final String HANDLE_ALPHA = "handle_alpha";     // % viditelnosti
     public static final String ICON_SIZE = "icon_size";           // dp
+    public static final String ICON_PACK = "icon_pack";           // balíček ikon, "" = systémové
     public static final String LABELS = "labels";
     public static final String HAPTIC = "haptic";
     public static final String HIDE_LANDSCAPE = "hide_landscape";
@@ -35,6 +36,7 @@ public final class Prefs {
     public static int handleWidth(SharedPreferences p) { return p.getInt(HANDLE_WIDTH, 16); }
     public static int handleAlpha(SharedPreferences p) { return p.getInt(HANDLE_ALPHA, 35); }
     public static int iconSize(SharedPreferences p) { return p.getInt(ICON_SIZE, 46); }
+    public static String iconPack(SharedPreferences p) { return p.getString(ICON_PACK, ""); }
     public static boolean labels(SharedPreferences p) { return p.getBoolean(LABELS, true); }
     public static boolean haptic(SharedPreferences p) { return p.getBoolean(HAPTIC, true); }
     public static boolean hideLandscape(SharedPreferences p) { return p.getBoolean(HIDE_LANDSCAPE, false); }

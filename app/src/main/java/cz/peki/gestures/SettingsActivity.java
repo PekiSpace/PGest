@@ -8,6 +8,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -30,6 +31,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /** Nastavení: zapnutí služby, výběr a pořadí aplikací v panelu, vzhled úchytu a panelu. */
@@ -48,6 +50,7 @@ public class SettingsActivity extends Activity {
     private TextView statusButton;
     private TextView infoButton;
     private LinearLayout appList;
+    private TextView iconPackButton;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -118,6 +121,18 @@ public class SettingsActivity extends Activity {
         root.addView(section("Panel"));
         LinearLayout p = card(root);
         p.addView(seekRow("Velikost ikon", Prefs.ICON_SIZE, 32, 64, Prefs.iconSize(prefs), " dp"));
+        LinearLayout packRow = new LinearLayout(this);
+        packRow.setOrientation(LinearLayout.HORIZONTAL);
+        packRow.setGravity(Gravity.CENTER_VERTICAL);
+        packRow.setPadding(0, dp(6), 0, dp(8));
+        packRow.addView(text("Balíček ikon", 15, TEXT), new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        iconPackButton = button("", v -> showIconPackPicker());
+        iconPackButton.setMaxWidth(dp(200));
+        iconPackButton.setSingleLine(true);
+        iconPackButton.setEllipsize(TextUtils.TruncateAt.END);
+        packRow.addView(iconPackButton);
+        p.addView(packRow);
         p.addView(switchRow("Názvy aplikací", Prefs.LABELS, true));
         p.addView(switchRow("Vibrace", Prefs.HAPTIC, true));
 
@@ -143,6 +158,7 @@ public class SettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshStatus();
+        refreshIconPack();
         refreshApps();
     }
 
@@ -175,6 +191,43 @@ public class SettingsActivity extends Activity {
         return false;
     }
 
+    // ---------------------------------------------------------------- balíček ikon
+
+    private void refreshIconPack() {
+        String cur = Prefs.iconPack(prefs);
+        String name = "Systémové";
+        if (!cur.isEmpty()) {
+            Map<String, String> packs = IconPack.installed(this);
+            name = packs.containsKey(cur) ? packs.get(cur) : "Systémové (balíček chybí)";
+        }
+        iconPackButton.setText(name);
+    }
+
+    private void showIconPackPicker() {
+        Map<String, String> packs = IconPack.installed(this);
+        final List<String> pkgs = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        pkgs.add("");
+        names.add("Systémové");
+        for (Map.Entry<String, String> e : packs.entrySet()) {
+            pkgs.add(e.getKey());
+            names.add(e.getValue());
+        }
+        int checked = Math.max(0, pkgs.indexOf(Prefs.iconPack(prefs)));
+        AlertDialog.Builder b = new AlertDialog.Builder(this,
+                android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Balíček ikon")
+                .setSingleChoiceItems(names.toArray(new String[0]), checked, (d, which) -> {
+                    prefs.edit().putString(Prefs.ICON_PACK, pkgs.get(which)).apply();
+                    d.dismiss();
+                    refreshIconPack();
+                    refreshApps();
+                })
+                .setNegativeButton("Zrušit", null);
+        if (packs.isEmpty()) b.setMessage("Žádný balíček ikon není nainstalovaný.");
+        b.show();
+    }
+
     // ---------------------------------------------------------------- seznam aplikací
 
     private void refreshApps() {
@@ -197,7 +250,8 @@ public class SettingsActivity extends Activity {
             TextView label = text(cn.getPackageName(), 15, TEXT);
             try {
                 ActivityInfo ai = pm.getActivityInfo(cn, 0);
-                iv.setImageDrawable(ai.loadIcon(pm));
+                Drawable packed = IconPack.icon(this, cn);
+                iv.setImageDrawable(packed != null ? packed : ai.loadIcon(pm));
                 label.setText(ai.loadLabel(pm));
             } catch (PackageManager.NameNotFoundException e) {
                 label.setTextColor(TEXT_DIM);
@@ -260,7 +314,8 @@ public class SettingsActivity extends Activity {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(0, dp(4), 0, dp(4));
             ImageView iv = new ImageView(this);
-            iv.setImageDrawable(((ResolveInfo) e[2]).loadIcon(pm));
+            Drawable packed = IconPack.icon(this, cn);
+            iv.setImageDrawable(packed != null ? packed : ((ResolveInfo) e[2]).loadIcon(pm));
             row.addView(iv, new LinearLayout.LayoutParams(dp(32), dp(32)));
             TextView tv = text((String) e[1], 15, TEXT);
             tv.setSingleLine(true);

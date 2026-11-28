@@ -1,4 +1,4 @@
-package cz.peki.gestures;
+package cz.pgest;
 
 import android.content.ComponentName;
 import android.content.Context;

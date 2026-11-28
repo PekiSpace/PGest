@@ -3,18 +3,18 @@ plugins {
 }
 
 /** Verze aplikace: číslo sestavení a název, který se objeví i v názvu APK. */
-val appVersionCode = 5
-val appVersionName = "1.4"
+val appVersionCode = 6
+val appVersionName = "1.5"
 
-// APK vznikne jako PekiGest-<verze>-<typ>.apk
-the<BasePluginExtension>().archivesName.set("PekiGest-$appVersionName")
+// APK vznikne jako PGest-<verze>-<typ>.apk
+the<BasePluginExtension>().archivesName.set("PGest-$appVersionName")
 
 android {
-    namespace = "cz.peki.gestures"
+    namespace = "cz.pgest"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "cz.peki.gestures"
+        applicationId = "cz.pgest"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode

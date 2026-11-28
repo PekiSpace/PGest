@@ -1,4 +1,4 @@
-# PekiGest
+# PGest
 
 Úchyt na pravém okraji obrazovky.
 

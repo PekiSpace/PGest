@@ -1,4 +1,4 @@
-package cz.peki.gestures;
+package cz.pgest;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -67,7 +67,7 @@ public class SettingsActivity extends Activity {
         root.setPadding(dp(16), dp(20), dp(16), dp(32));
         scroll.addView(root);
 
-        TextView title = text("PekiGest", 26, TEXT);
+        TextView title = text("PGest", 26, TEXT);
         title.setPadding(dp(4), 0, 0, dp(16));
         root.addView(title);
 
@@ -170,7 +170,7 @@ public class SettingsActivity extends Activity {
         statusText.setTextColor(on ? OK : WARN);
         statusHint.setText(on
                 ? "Úchyt běží na pravém okraji obrazovky."
-                : "Zapni „PekiGest“ v Nastavení → Přístupnost → Stažené aplikace. "
+                : "Zapni „PGest“ v Nastavení → Přístupnost → Stažené aplikace. "
                 + "Když je volba šedá: Informace o aplikaci → ⋮ → Povolit omezená nastavení, "
                 + "pak to zkus znovu.");
         statusButton.setVisibility(View.VISIBLE);

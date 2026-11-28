@@ -1,4 +1,4 @@
-package cz.peki.gestures;
+package cz.pgest;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.ComponentName;
